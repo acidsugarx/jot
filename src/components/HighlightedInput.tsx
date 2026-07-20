@@ -1,3 +1,21 @@
+/**
+ * <file_navigator>
+ * <purpose>Capture-input overlay with inline NLP syntax highlighting: transparent text input layered over a highlighted HTML mirror of `#tag`, `!priority`, `@zettel`, and dates/times.</purpose>
+ * <navigation>
+ * - `src-tauri/src/parser.rs` — authoritative grammar this component mirrors for highlighting; keep both in sync.
+ * - `src/App.tsx` — renders this input in INSERT mode of the capture bar.
+ * - `src/hooks/use-nlp-suggestions.ts` — separate suggestion logic; this component only highlights.
+ * </navigation>
+ * <invariants>
+ * - Always HTML-escape the value BEFORE applying highlight regexes, or injected markup breaks the mirror layer.
+ * - The input text is transparent (`WebkitTextFillColor: transparent`) with only the caret visible; the highlight layer is `pointer-events-none`.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a new operator (e.g. `+project`) → extend the highlight regexes here AND the tokenizer in `src-tauri/src/parser.rs`.
+ * - CHANGE the priority vocabulary → update the `!low|medium|high|urgent` regex and the Rust `TaskPriority`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useMemo, useRef } from 'react';
 
 interface HighlightedInputProps {

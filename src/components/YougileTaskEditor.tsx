@@ -1,3 +1,26 @@
+/**
+ * <file_navigator>
+ * <purpose>Rich editor for a Yougile task: description, color, checklists, subtasks, stickers, time tracking, chat, attachments, plus parent↔subtask drill-down navigation. `embedded` variant renders inside the capture overlay. Large file (~1800 lines) — refactor tracked in `plans/yougile-rearchitecture.md`.</purpose>
+ * <navigation>
+ * - `src/store/use-yougile-store.ts` — task data, `fetchSubtaskTasks`, and Yougile mutations.
+ * - `src/components/editors/` — `EditorField`, `EditorHeader`, `EditorFields`, `ChatPanel`, `StickerSection`, `TimeTrackingSection`, `ImagePreviewOverlay`, `ChecklistSection`, `SubtaskSection`, `TipTapEditor`.
+ * - `src/lib/yougile-editor.ts` — pure helpers (`unixMsToDateInput`, `dateInputToUnixMs`, `normalizeStickerMap`, `cloneChecklists`).
+ * - `src/lib/yougile.ts` — colour options/values.
+ * - `src/lib/focus-engine.ts` + `src/lib/focus-actions.ts` — `j`/`k` field navigation and normal-mode keys.
+ * - `src/App.tsx` — renders the `embedded` form in the capture overlay.
+ * </navigation>
+ * <invariants>
+ * - `activeTask` derives from the `navStack`/`navigatedTask` drill-down state; never read the root `task` prop directly after navigating.
+ * - Description HTML must be sanitised (via `TipTapEditor`/`sanitize`) before display or persist.
+ * - Keep `embedded` mode layout constraint-aware (capture overlay height/scroll chain) — do not assume the full dashboard surface.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a Yougile field → extend the `editors/` section component, the persist call in the store, and the render here.
+ * - REFACTOR a section → extract into `src/components/editors/`; see `plans/yougile-rearchitecture.md`.
+ * - CHANGE navigation → keep the `navStack` push/pop the single source for parent↔subtask drill-down.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { useRegisteredNormalKeyActions } from '@/lib/focus-actions';

@@ -139,7 +139,7 @@ All three windows are wrapped in `<FocusProvider>`. The `main` and `dashboard` w
 
 ```
 src-tauri/src/
-├── lib.rs              # Tauri setup: window management, tray, global shortcuts, command registration (38+ commands)
+├── lib.rs              # Tauri setup: window management, tray, global shortcuts, command registration (70 commands)
 ├── models.rs           # Data types: Task, KanbanColumn, AppSettings, Checklist, Tag, YougileSyncState, etc.
 ├── parser.rs           # NLP parser: #tag, !priority, @zettel, date/time extraction
 ├── provider/           # Provider-based task abstraction (NEW — see plans/yougile-rearchitecture.md)
@@ -281,6 +281,106 @@ function isYougileTask(task: Task | YougileTask): task is YougileTask {
 
 The light theme uses CSS overrides under `[data-theme="light"]` with `!important` to override Tailwind's dark-first utility classes. Every dark-themed utility class used in components needs a corresponding override entry in `styles.css`.
 
+## Inline Doc Convention (File Navigators)
+
+Every source file carries a machine-readable `<file_navigator>` header so any agent reading this repo cold can orient in seconds. `AGENTS.md` is the map; these headers are the per-file signposts. Keep both in sync — a stale navigator is worse than none.
+
+This convention follows Anthropic prompt-engineering guidance: XML tags give the model a reliable structure to parse, and action-oriented triggers tell it exactly when to act.
+
+<inline_doc_protocol>
+<triggers>
+- WHEN you open a file to edit it → read its `<file_navigator>` header FIRST, before touching code.
+- WHEN you create a new `.rs` / `.ts` / `.tsx` source file → add a `<file_navigator>` header before committing.
+- WHEN you change a file's public surface (exports, Tauri commands, store actions, IPC payloads, DB schema, events) → update that file's `<touchpoints>`.
+- WHEN you add/remove/rename a Tauri command → register it in `src-tauri/src/lib.rs` `invoke_handler!` (~line 667) AND update the command count in `### Counts`.
+- WHEN you add/remove/rename a store action or Tauri event → update `<touchpoints>` in the store file and the Cross-Window Sync table in `## Architecture`.
+- WHEN you refactor across files → fix every broken `<navigation>` link in affected files.
+</triggers>
+
+<schema>
+Wrapper (always present, grep-able via `<file_navigator>`):
+
+    <file_navigator>
+      <purpose>      REQUIRED — 1–2 lines: what this file does and why it exists.
+      <navigation>   where it fits: related files, callers, data/control flow (backtick paths).
+      <invariants>   rules that MUST hold; an agent MUST NOT break these.
+      <touchpoints>  action guide, one bullet per change type: `VERB noun → consequence`.
+    </file_navigator>
+
+Inner-tag order is fixed: purpose → navigation → invariants → touchpoints.
+Omit a tag only when it adds nothing; never reorder. Keep the whole block 12–25 lines — a signpost, not an essay.
+</schema>
+
+<placement>
+- Rust        → `//!` module-doc block, top of file, before any `mod` / `use`.
+- TypeScript  → `/** */` block, top of file, before imports.
+</placement>
+
+<rules>
+- Document the PUBLIC surface and cross-file contracts, not line-by-line logic.
+- Paths are repo-relative with backticks: `src-tauri/src/db/tasks.rs`.
+- Imperative voice: "Never …", "Always …", "ADD … → …", "EDIT … → …".
+- Never let a header go stale: a behavior change requires a header update in the same change.
+- Exactly one `<file_navigator>` per file, at the very top.
+- These headers are for agents, but stay human-readable — no opaque abbreviations.
+</rules>
+</inline_doc_protocol>
+
+### Navigator examples
+
+Rust — top of `src-tauri/src/parser.rs` (note `//!` on every line):
+
+```
+//! <file_navigator>
+//! <purpose>NLP parser for the capture input: extracts #tags, !priority, @zettel, and dates from raw text into `ParsedTaskInput`.</purpose>
+//! <navigation>
+//! - `src-tauri/src/models.rs` — `ParsedTaskInput` / `TaskPriority` types consumed here.
+//! - `src-tauri/src/db/mod.rs` — `create_task` calls `parse_task_input` before insert.
+//! - `src/components/HighlightedInput.tsx` — frontend mirrors this grammar for inline highlighting.
+//!
+//! </navigation>
+//! <invariants>
+//! - Unrecognized tokens become title words; never silently drop user input.
+//! - Output dates are ISO-8601 strings in local time.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a new operator (e.g. `+project`) → extend the tokenizer, add a parser test, mirror in `HighlightedInput`.
+//! - CHANGE the priority vocabulary → update `TaskPriority` in `models.rs` and the matching TS type.
+//!
+//! </touchpoints>
+//! </file_navigator>
+```
+
+Note the blank `//!` line before each closing tag in Rust headers: rustdoc's CommonMark parser treats a closing tag following `- ` list items as a lazy list continuation, which clippy (`-D warnings`) rejects. The blank line terminates the list. TypeScript `/** */` headers need no such blank lines.
+
+TypeScript — top of `src/lib/focus-engine.ts`:
+
+```
+/**
+ * <file_navigator>
+ * <purpose>Zustand-vanilla focus engine: vim-style pane registry + NORMAL/INSERT/COMMAND modes shared across all three windows.</purpose>
+ * <navigation>
+ * - `src/components/FocusProvider.tsx` — attaches the global keydown listener to this store.
+ * - `src/lib/focus-actions.ts` — resolves keys to per-window actions.
+ * - `src/hooks/use-focusable.ts` — registers items/panes into this store.
+ * </navigation>
+ * <invariants>
+ * - Never mutate `panes` / `focusTree` outside the exported actions — React relies on referential change to re-render.
+ * - `activeMode` is the single source of truth; components must not shadow it in local state.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a pane region → allowlist it here and wire focus handling in `FocusProvider`.
+ * - ADD a normal-mode key → dispatch it from `focus-actions.ts`, not here.
+ * </touchpoints>
+ * </file_navigator>
+ */
+```
+
+### Counts (keep current)
+
+- Tauri commands registered: **70** (across `src-tauri/src/lib.rs`, `src-tauri/src/db/mod.rs`, `src-tauri/src/yougile/commands.rs`; wired in `invoke_handler!`, `src-tauri/src/lib.rs` ~line 667). Update this number whenever a command is added or removed.
+
 ## Code Style
 
 ### General
@@ -380,7 +480,7 @@ The light theme uses CSS overrides under `[data-theme="light"]` with `!important
 
 ### Tauri IPC
 
-Frontend calls Rust via `invoke('command_name', { args })`. Commands registered in `lib.rs` with `#[tauri::command]`. 38 commands currently registered covering tasks, columns, templates, checklists, tags, settings, notes, Yougile accounts, and Yougile API operations.
+Frontend calls Rust via `invoke('command_name', { args })`. Commands registered in `lib.rs` with `#[tauri::command]`. 70 commands are currently registered across `lib.rs`, `db/mod.rs`, and `yougile/commands.rs`, covering tasks, columns, templates, checklists, tags, settings, notes, Yougile accounts, and Yougile API operations. The full list is wired in `invoke_handler!` in `lib.rs`.
 
 ### Window Management
 

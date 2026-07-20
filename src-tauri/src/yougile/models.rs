@@ -1,3 +1,26 @@
+//! <file_navigator>
+//! <purpose>LEGACY serde models for the Yougile v2 API: companies, projects, boards, columns, users, tasks (+ checklists/deadline/time-tracking/stickers), chat, file upload, and the local `YougileAccount` row. Includes lenient deserializers for Yougile's loose JSON shapes.</purpose>
+//! <navigation>
+//! - `src-tauri/src/yougile/client.rs` — (de)serializes these types on every request.
+//! - `src-tauri/src/yougile/commands.rs` — Tauri command payloads use `CreateYougileTask` / `UpdateYougileTask`.
+//! - `src-tauri/src/provider/yougile.rs` — converts `YougileTask` ↔ `UnifiedTask`.
+//! - `src-tauri/src/db/yougile_accounts.rs` — persists `YougileAccount`.
+//!
+//! </navigation>
+//! <invariants>
+//! - All models are `#[serde(rename_all = "camelCase")]` to match the Yougile JSON wire format.
+//! - Lenient deserializers (`deserialize_*`) tolerate nulls/scalars-in-arrays/objects-as-strings — keep them tolerant, do not tighten to strict types.
+//! - `CreateYougileTask` / `UpdateYougileTask` carry a transient `raw_input` field consumed by NLP parsing, never sent verbatim.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a Yougile field → add it to the model + `Create`/`Update` variants + the `provider/yougile.rs` mapping.
+//! - CHANGE the frontend `YougileTask` TS type in `src/types/yougile.ts` to mirror any model edit.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
+
 use std::collections::HashMap;
 
 use serde::{de::Deserializer, Deserialize, Serialize};

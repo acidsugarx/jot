@@ -1,3 +1,23 @@
+/**
+ * <file_navigator>
+ * <purpose>Shared contract types for local tasks: the TypeScript mirror of the Rust models in `src-tauri/src/models.rs` and the SQLite schema. Consumed across stores, components, and IPC boundaries.</purpose>
+ * <navigation>
+ * - `src-tauri/src/models.rs` — authoritative Rust structs these mirror (keep field names/types in sync).
+ * - `src-tauri/src/db/migrations.rs` — SQLite schema backing `Task` / `KanbanColumn` / `Checklist` / `Tag`.
+ * - `src/store/use-task-store.ts` — owns local-task CRUD via `invoke()` using these input/response types.
+ * - `src/types/yougile.ts` — Yougile-specific task shape; `Task` carries optional Yougile fields to unify both in the UI.
+ * </navigation>
+ * <invariants>
+ * - `TaskStatus` is a free-form string that must match a `KanbanColumn.statusKey` or equal `'archived'` — never invent new status literals here.
+ * - `TaskPriority` literals (`none|low|medium|high|urgent`) MUST stay byte-for-byte identical to the Rust `TaskPriority` enum and the parser vocabulary.
+ * - When adding optional Yougile fields to `Task`, keep them optional so local tasks remain valid.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a task column → add the field to `models.rs`, the migration, this `Task`, and the matching `Create`/`Update` input types together.
+ * - CHANGE a type → update both this file and `models.rs` in the same change; mismatched shapes break IPC silently.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // status is a free-form string matching a KanbanColumn.statusKey, or "archived"
 export type TaskStatus = string;
 export type TaskPriority = 'none' | 'low' | 'medium' | 'high' | 'urgent';

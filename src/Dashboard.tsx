@@ -1,3 +1,25 @@
+/**
+ * <file_navigator>
+ * <purpose>The `dashboard` window root: full task management with list/kanban/calendar/templates tabs, a sidebar filter rail, context menus, a quick-add bar, and a slide-in task editor. Supports both local and Yougile task sources.</purpose>
+ * <navigation>
+ * - `src/main.tsx` — mounts this root when `label === 'dashboard'`; runs under `FocusProvider captureKeys`.
+ * - `src/components/KanbanBoard.tsx` / `CalendarView.tsx` / `TaskTemplatesSettings.tsx` — the tab views.
+ * - `src/components/TaskEditorPane.tsx` / `src/components/YougileTaskEditor.tsx` — slide-in editors.
+ * - `src/components/SourceSwitcher.tsx` + `src/store/use-yougile-store.ts` `activeSource` — toggle local vs Yougile.
+ * - `src/store/use-task-store.ts` — local tasks/columns/tags driving list/kanban/calendar.
+ * - `src/lib/focus-actions.ts` — NORMAL-mode dispatch (j/k/x/e/d/s/Tab/v/`:`).
+ * </navigation>
+ * <invariants>
+ * - Delete is double-press confirm (`d` then `d` within a timeout); any other key cancels `pendingConfirm`.
+ * - Tab key switches the active task source (local ↔ Yougile); keep that mapping in the focus-actions layer.
+ * - Render unions of `Task | YougileTask` must be narrowed with a type predicate, never by ad-hoc field checks.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a view tab → add it to the view switch + a NORMAL-mode key in `focus-actions.ts` + a component.
+ * - ADD a source → extend `SourceSwitcher` and the task union/predicate.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import {
   LayoutList,

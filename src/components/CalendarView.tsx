@@ -1,3 +1,23 @@
+/**
+ * <file_navigator>
+ * <purpose>Calendar view: renders local + Yougile tasks on a month grid grouped by due date / deadline. Used in the Dashboard calendar tab.</purpose>
+ * <navigation>
+ * - `src/store/use-task-store.ts` — reads local tasks via `useTaskStore`.
+ * - `src/types.ts` + `src/types/yougile.ts` — `Task` / `YougileTask` normalised into the internal `CalendarTask`.
+ * - `src/lib/yougile.ts` — `PRIORITY_DOT_CLASS` for priority dots.
+ * - `src/Dashboard.tsx` — hosts this view behind the calendar tab.
+ * </navigation>
+ * <invariants>
+ * - Date keys are always local `YYYY-MM-DD`; never store a JS Date object as the group key.
+ * - Normalise BOTH task kinds (`Task`, `YougileTask`) into `CalendarTask` before grouping — never index the raw types.
+ * - Local done = `status === 'done'`; Yougile done = `completed` flag.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a task source → add a `normalise*Task` helper and include it in the group map.
+ * - CHANGE how dates are displayed → keep the single `toLocalDateKey` / `tsToLocalDateKey` pipeline the source of truth.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useState, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTaskStore } from '@/store/use-task-store';

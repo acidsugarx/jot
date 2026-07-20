@@ -1,3 +1,19 @@
+/**
+ * <file_navigator>
+ * <purpose>Fixed bottom-left overlay showing the current focus mode (`NORMAL` / `INSERT` / `COMMAND`) and the live command input.</purpose>
+ * <navigation>
+ * - `src/hooks/use-focus-engine.ts` — `useFocusEngineStore` selectors read `mode` and `commandInput`.
+ * - `src/components/FocusProvider.tsx` — renders this indicator when `showIndicator` is true.
+ * </navigation>
+ * <invariants>
+ * - `pointer-events-none` so it never steals focus from the active surface.
+ * - COMMAND label includes the in-progress `/` command text; NORMAL/INSERT show only the mode token.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a focus mode → extend `getModeLabel` and the `FocusMode` union in `src/lib/focus-engine.ts`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useFocusEngineStore } from '@/hooks/use-focus-engine';
 
 function getModeLabel(mode: 'NORMAL' | 'INSERT' | 'COMMAND', commandInput: string) {

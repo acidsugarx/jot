@@ -1,3 +1,22 @@
+/**
+ * <file_navigator>
+ * <purpose>DOMPurify wrapper (`sanitizeHtml`) that sanitizes HTML for the contentEditable rich-text editors, with a tag/attribute allowlist and paste-borne inline-style stripping.</purpose>
+ * <navigation>
+ * - `src/hooks/use-rich-text-editor.tsx` — calls `sanitizeHtml` on every editor value and paste.
+ * - `src/components/YougileTaskEditor.tsx`, `src/components/TaskTemplatesSettings.tsx` — rich-text surfaces rendering sanitized HTML.
+ * - `src/components/editors/ChatPanel.tsx` — chat HTML passes through sanitization before render.
+ * </navigation>
+ * <invariants>
+ * - Never broaden `ALLOWED_TAGS` / `ALLOWED_ATTR` without weighing the XSS surface.
+ * - Always KEEP `color`, `background-color`, and `--ck-*` custom props — Yougile descriptions and CKEditor 5 rely on them.
+ * - `sanitizeHtml` runs DOMPurify first, THEN `stripUnwantedStyles` — never swap the order.
+ * </invariants>
+ * <touchpoints>
+ * - ALLOW a new HTML element/attribute → append to `ALLOWED_TAGS` / `ALLOWED_ATTR`.
+ * - CHANGE paste cleaning → edit `STRIP_STYLE_RE`, keeping color and background-color while stripping font-family, mso-*, line-height, letter-spacing, white-space.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import DOMPurify from 'dompurify';
 
 const purify = DOMPurify(window);

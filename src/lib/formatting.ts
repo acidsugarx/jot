@@ -1,3 +1,21 @@
+/**
+ * <file_navigator>
+ * <purpose>Shared formatting helpers: an NLP tokenizer for capture-bar syntax highlighting, ISO→`<input type=date>` conversion, today's date, and HTML escaping.</purpose>
+ * <navigation>
+ * - `src/components/HighlightedInput.tsx` — renders `tokenize` output as colored segments.
+ * - `src-tauri/src/parser.rs` — Rust parser owns the same #tag / !priority / @zettel grammar; keep token colors in sync.
+ * </navigation>
+ * <invariants>
+ * - `tokenize`'s regex must mirror the Rust tokenizer's recognized operators, or highlighting drifts from parsing.
+ * - `toDateInputValue` returns `''` for invalid input — never a `NaN` string or a thrown error.
+ * </invariants>
+ * <touchpoints>
+ * - ADD an NLP operator → extend the `tokenize` regex here AND `src-tauri/src/parser.rs`.
+ * - CHANGE priority/segment colors → edit the color branches in `tokenize`.
+ * </touchpoints>
+ * </file_navigator>
+ */
+
 /** Tokenize input string into colored segments for syntax highlighting */
 export interface Token {
   text: string;

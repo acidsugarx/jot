@@ -1,3 +1,23 @@
+/**
+ * <file_navigator>
+ * <purpose>Task template CRUD panel: list/create/edit/delete templates, each with rich-text description, Yougile-style color, checklists, stickers, and target column. Renders in the Dashboard templates tab when a template intent is consumed.</purpose>
+ * <navigation>
+ * - `src/store/use-template-store.ts` — template CRUD actions and `TaskTemplate` list.
+ * - `src/store/use-yougile-store.ts` — Yougile column context for the template's `columnId`.
+ * - `src/components/editors/TipTapEditor.tsx` — rich-text description editor.
+ * - `src/lib/settings-navigation.ts` — `consumeTemplateIntent()` drives auto-open from the capture bar.
+ * - `src/lib/yougile.ts` + `src/lib/sanitize.ts` — colour options and HTML sanitisation.
+ * </navigation>
+ * <invariants>
+ * - All draft mutations flow through a `TemplateDraft` copy (`emptyDraft` / `toDraft` / `toTemplate`); never edit the store's template object in place.
+ * - Description HTML must pass `sanitizeHtml` before persisting.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a template field → extend `TaskTemplate` / `TemplateDraft` + the store action + the form render.
+ * - CHANGE the rich-text editor → keep `TipTapEditor` the single description input.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { sanitizeHtml } from '@/lib/sanitize';
 import {

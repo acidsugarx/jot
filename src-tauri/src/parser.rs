@@ -1,3 +1,25 @@
+//! <file_navigator>
+//! <purpose>NLP parser for the capture input: extracts #tags, !priority, @zettel, and dates/times from raw text into `ParsedTaskInput`.</purpose>
+//! <navigation>
+//! - `src-tauri/src/models.rs` — `TaskPriority` consumed here; `ParsedTaskInput` is defined here and consumed by the DB layer.
+//! - `src-tauri/src/db/mod.rs` — `create_task` calls `parse_task_input` before insert.
+//! - `src/components/HighlightedInput.tsx` — frontend mirrors this grammar for inline highlighting.
+//!
+//! </navigation>
+//! <invariants>
+//! - Unrecognized tokens become title words; never silently drop user input.
+//! - Output due dates are ISO-8601 strings in local time.
+//! - The parser is pure and allocation-light: it must not touch the DB or filesystem.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a new operator (e.g. `+project`) → extend the tokenizer, add a parser test, mirror in `HighlightedInput`.
+//! - CHANGE the priority vocabulary → update `TaskPriority` in `models.rs` and the matching TS type.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
+
 use chrono::{
     DateTime, Datelike, Duration, Local, LocalResult, NaiveDate, NaiveTime, TimeZone, Weekday,
 };

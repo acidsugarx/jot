@@ -1,3 +1,23 @@
+/**
+ * <file_navigator>
+ * <purpose>Yougile task chat panel: renders discussion messages, supports sending messages and attaching/uploading/downloading files, with inline image preview.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx` — mounts the chat panel section.
+ * - `src/store/use-yougile-store.ts` — chat users/company users and message send/fetch actions.
+ * - `src/lib/sanitize.ts` — `sanitizeHtml` used to sanitize incoming `textHtml`.
+ * - `src/lib/yougile-editor.ts` — helpers: `normalizeChatHtml`, `extractYougileAttachment`, `looksLikeHtml`, attachment URL detection.
+ * - `./ImagePreviewOverlay.tsx` — full-size image preview invoked from message attachments.
+ * </navigation>
+ * <invariants>
+ * - Never render raw `textHtml` unsanitized — always pass through `sanitizeHtml(normalizeChatHtml(...))`.
+ * - Attachment/file actions go through Tauri `invoke` + dialog plugins; never use browser fetch directly.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a message rendering variant → branch on the parsed attachment/HTML shape and keep sanitization intact.
+ * - CHANGE attachment download/upload flow → update the `invoke(...)` calls and `@tauri-apps/plugin-dialog` usage together.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // ── Chat Panel — Yougile task discussion & file attachments ────────────────
 //
 // Extracted from YougileTaskEditor.tsx (Phase 4).

@@ -1,3 +1,23 @@
+/**
+ * <file_navigator>
+ * <purpose>Wraps all three windows; attaches the global keydown listener to the focus engine, provides it via React context, and renders the `ModeIndicator`.</purpose>
+ * <navigation>
+ * - `src/lib/focus-engine.ts` — the vanilla store driven by `dispatchFocusKey`.
+ * - `src/lib/focus-actions.ts` — `resolveNormalKeyActions` maps normal-mode keys to per-window callbacks.
+ * - `src/lib/capture-keys.ts` — `captureKeysBlocked` suppresses keys while the capture overlay has a picker open.
+ * - `src/main.tsx` — mounts this provider around each window root; `captureKeys` toggles interception per window.
+ * </navigation>
+ * <invariants>
+ * - Only act when `captureKeys` is true — the `settings` window must NOT intercept keys.
+ * - Skip dispatch while `captureKeysBlocked` is true (picker modes handle their own keys in `App.tsx`).
+ * - On Escape transitioning INSERT/COMMAND → NORMAL, blur the active element so later vim keys aren't swallowed by the editable guard.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a window that needs key capture → mount `FocusProvider` with `captureKeys={true}` in `main.tsx`.
+ * - CHANGE what a normal-mode key does → edit `resolveNormalKeyActions` / the `actions` prop, not this file.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { type ReactNode, useEffect, useCallback } from 'react';
 import type { StoreApi } from 'zustand/vanilla';
 

@@ -1,3 +1,25 @@
+/**
+ * <file_navigator>
+ * <purpose>Single Vite entry for all three windows: routes a different React root per `getCurrentWindow().label` (`main` / `dashboard` / `settings`), applies the saved theme before first paint, and boots Yougile sync.</purpose>
+ * <navigation>
+ * - `src/App.tsx` — root rendered when `label === 'main'` (capture overlay).
+ * - `src/Dashboard.tsx` — root rendered when `label === 'dashboard'`.
+ * - `src/Settings.tsx` — root rendered when `label === 'settings'`.
+ * - `src/components/FocusProvider.tsx` — wraps every root; `captureKeys` enabled for `main` + `dashboard` only.
+ * - `src/components/ErrorBoundary.tsx` — outer crash-recovery wrapper, receives `windowLabel`.
+ * - `src/store/use-yougile-store.ts` — `hydrateSyncState` / `listenForSyncUpdates` initialized for non-settings windows.
+ * </navigation>
+ * <invariants>
+ * - `label` MUST be derived from `getCurrentWindow()` and fall back to `'main'` outside Tauri so dev (browser) mode still renders.
+ * - Never call Tauri APIs (`invoke`, `getCurrentWindow`) without the `'__TAURI_INTERNALS__' in window` guard.
+ * - Yougile sync listeners are created ONLY when `label !== 'settings'`.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a fourth window → add its `label` branch, a new root component, and a window-builder in `src-tauri/src/lib.rs`.
+ * - CHANGE which windows capture keys → edit the `needsKeyCapture` condition here.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { getCurrentWindow } from '@tauri-apps/api/window';

@@ -1,3 +1,18 @@
+/**
+ * <file_navigator>
+ * <purpose>Dismissible error banner with optional retry that auto-dismisses after 10 seconds.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx` and other editor surfaces — render this for load/save errors.
+ * </navigation>
+ * <invariants>
+ * - Returns null when `error` is null; error text is truncated to 100 characters.
+ * - The dismiss timer resets whenever the `error` prop changes.
+ * </invariants>
+ * <touchpoints>
+ * - EDIT the auto-dismiss timeout → change the 10000ms value here.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useEffect, useRef } from 'react';
 import { AlertCircle, X } from 'lucide-react';
 

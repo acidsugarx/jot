@@ -1,3 +1,21 @@
+/**
+ * <file_navigator>
+ * <purpose>Breadcrumb navigation bar for the Yougile hierarchy (org → project → board): each segment is a focusable dropdown picker that drives the Yougile store context.</purpose>
+ * <navigation>
+ * - `src/store/use-yougile-store.ts` — current org/project/board selection and the option lists.
+ * - `src/hooks/use-focusable.ts` + `src/lib/focus-engine.ts` — each `BreadcrumbSegment` registers as a focusable node; opening a picker flips to INSERT mode.
+ * - `src/Dashboard.tsx` — host for the Yougile task source.
+ * </navigation>
+ * <invariants>
+ * - Picker open/close must coordinate with the focus engine mode (open → INSERT, close → NORMAL).
+ * - Closing a segment may target a coarser breadcrumb level or `task-view`; never leave a stale open state.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a hierarchy level → add a `BreadcrumbRegion` variant, an options source in the store, and a segment render.
+ * - CHANGE picker keyboard handling → wire it through `focus-actions.ts`, keep the dropdown highlight in sync.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, MutableRefObject } from 'react';
 import { invoke } from '@tauri-apps/api/core';

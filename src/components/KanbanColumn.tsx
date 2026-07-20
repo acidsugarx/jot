@@ -1,3 +1,21 @@
+/**
+ * <file_navigator>
+ * <purpose>Sortable kanban column: header with rename/delete (local only) and a `SortableContext` of `KanbanTaskCard` items.</purpose>
+ * <navigation>
+ * - `src/components/KanbanBoard.tsx` — parent DnD context that drives column/task drag.
+ * - `src/components/KanbanTaskCard.tsx` — cards rendered inside this column's `SortableContext`.
+ * - `src/store/use-task-store.ts` — `updateColumn` / `deleteColumn` used for local edits.
+ * </navigation>
+ * <invariants>
+ * - `readOnly` (Yougile mode) hides the drag handle, rename, and delete; never enable edits in read-only.
+ * - Column deletion is guarded: only callable when `tasks.length === 0`.
+ * - `renameValue` resyncs from `column.name` whenever the prop changes externally.
+ * </invariants>
+ * <touchpoints>
+ * - ADD inline column actions → wire through `useTaskStore` and respect `readOnly`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useState, useRef, useEffect } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';

@@ -1,3 +1,21 @@
+/**
+ * <file_navigator>
+ * <purpose>Shared registry for NORMAL-mode key actions: lets each window stack its own `NormalKeyActions` (delete/toggle/open/move/help/source-toggle/…) and merges them so `FocusProvider` dispatches keys consistently across windows.</purpose>
+ * <navigation>
+ * - `src/lib/focus-engine.ts` — defines the `NormalKeyActions` shape consumed here.
+ * - `src/App.tsx` / `src/Dashboard.tsx` / `src/Settings.tsx` — register their per-window actions via `useRegisteredNormalKeyActions`.
+ * - `src/components/FocusProvider.tsx` — calls `resolveNormalKeyActions` on each NORMAL keydown.
+ * </navigation>
+ * <invariants>
+ * - Registration order is the merge order; later registrants override earlier keys — never rely on a specific source dominating unless you control registration order.
+ * - `useRegisteredNormalKeyActions` reads actions from a ref so re-renders never re-register a new effect cleanup.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a normal-mode verb → extend `NormalKeyActions` in `focus-engine.ts`, handle it in the owning component, and keep `FocusProvider` dispatch generic.
+ * - RENAME a key handler → update every window's action object, not just one.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useEffect, useRef } from 'react';
 
 import type { NormalKeyActions } from '@/lib/focus-engine';

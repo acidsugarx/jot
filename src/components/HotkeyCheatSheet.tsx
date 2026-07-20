@@ -1,3 +1,19 @@
+/**
+ * <file_navigator>
+ * <purpose>Modal reference of keyboard shortcuts, rendered on `?`; filters bindings by active source (`local` vs `yougile`).</purpose>
+ * <navigation>
+ * - `src/lib/shortcuts.ts` — canonical shortcut definitions; this component owns a curated display copy of the bindings.
+ * - `src/Dashboard.tsx` / `src/App.tsx` — toggle this sheet via the `?` normal-mode key.
+ * </navigation>
+ * <invariants>
+ * - `localOnly` bindings hide in Yougile source; `yougileOnly` bindings hide in local source — keep the flags accurate when adding entries.
+ * - Returns `null` when `!open`; never render a hidden overlay.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a shortcut → add a `KeyBinding` entry with the correct `localOnly`/`yougileOnly` flag, and mirror it in `src/lib/shortcuts.ts`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { X } from 'lucide-react';
 
 interface HotkeyCheatSheetProps {

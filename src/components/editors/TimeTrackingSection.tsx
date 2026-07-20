@@ -1,3 +1,20 @@
+/**
+ * <file_navigator>
+ * <purpose>Read-only Yougile time-tracking display: planned estimate vs. logged hours, with remaining (clamped at 0) and an over-budget highlight.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx` — composes this; passes `plan` and `work`.
+ * - `src/lib/yougile.ts` — `formatYougileTrackedHours` formats the displayed values.
+ * </navigation>
+ * <invariants>
+ * - Returns null when `plan` is null — never render without a planned estimate.
+ * - `work` is optional; remaining is clamped at 0 and turns red when `work > plan`.
+ * </invariants>
+ * <touchpoints>
+ * - EDIT the over-budget threshold/look → change the `work > plan` condition/classes here.
+ * - ADD estimate editing → lift to `YougileTaskEditor` + the Yougile API; this section is display-only.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // ── Time Tracking Section — Yougile task time tracking display ─────────────
 //
 // Extracted from YougileTaskEditor.tsx (Phase 4).

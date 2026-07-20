@@ -1,3 +1,22 @@
+//! <file_navigator>
+//! <purpose>SQLite helpers for the `kanban_columns` table: list/fetch/create/update/reorder of board columns.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/mod.rs` — command layer calls these helpers (`create_column`, `update_column`, `reorder_columns`).
+//! - `src-tauri/src/db/migrations.rs` — defines the `kanban_columns` schema (incl. optional `color`).
+//! - `src-tauri/src/models.rs` — `KanbanColumn` struct.
+//!
+//! </navigation>
+//! <invariants>
+//! - `status_key` is `UNIQUE`; never insert a duplicate status.
+//! - Columns are ordered by `position`; reorders must keep positions contiguous.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a column field → bump `migrations.rs`, extend the SELECT/INSERT lists here and `KanbanColumn` in `models.rs`.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::models::KanbanColumn;

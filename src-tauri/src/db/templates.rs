@@ -1,3 +1,23 @@
+//! <file_navigator>
+//! <purpose>SQLite helpers for the `task_templates` table: insert/fetch/update templates (title, description, color, checklists, stickers, column_id) used by capture + dashboard templates.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/mod.rs` — command layer (`create_task_template`, `update_task_template`, `get_task_templates`).
+//! - `src-tauri/src/db/utils.rs` — normalize_* helpers applied to all input fields.
+//! - `src-tauri/src/db/migrations.rs` — `task_templates` schema.
+//! - `src-tauri/src/models.rs` — `TaskTemplate`, `CreateTaskTemplateInput`, `UpdateTaskTemplateInput`.
+//!
+//! </navigation>
+//! <invariants>
+//! - Title is required and normalized via `normalize_required_title`; never store empty.
+//! - `checklists` (JSON array) and `stickers` (JSON object) are validated/normalized before insert.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a template field → bump `migrations.rs`, extend INSERT/SELECT here, update `TaskTemplate` in `models.rs` and the TS type.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::models::{CreateTaskTemplateInput, TaskTemplate, UpdateTaskTemplateInput};

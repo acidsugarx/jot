@@ -1,3 +1,22 @@
+/**
+ * <file_navigator>
+ * <purpose>ProseMirror/TipTap rich-text description editor (Phase 5) — controlled drop-in replacing the legacy `contentEditable`/`execCommand` path for task descriptions and templates.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx`, `src/components/TaskTemplatesSettings.tsx` — consumers that render `<TipTapEditor>` for HTML descriptions.
+ * - `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-link`, `@tiptap/extension-task-list|task-item` — editor core + extensions.
+ * - `src/lib/sanitize.ts` — output HTML is sanitized before persistence (consumers handle sanitization).
+ * </navigation>
+ * <invariants>
+ * - Editor is controlled via `content` prop; persists HTML only on blur through `onSave` — never auto-save mid-edit.
+ * - Keep the toolbar a no-op when the editor is unfocused; re-run the active chain after focus.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a formatting command → register a toolbar button bound to the editor chain here, and mirror in `useRichTextEditor` if shared.
+ * - ADD a ProseMirror extension → import and pass it in `useEditor({ extensions })`.
+ * - CHANGE persisted HTML shape → update consumers' sanitize/parsing in `YougileTaskEditor` / `TaskTemplatesSettings`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // ── TipTap Description Editor — replaces contentEditable rich text ──────
 //
 // Phase 5: replaces document.execCommand with ProseMirror (TipTap).

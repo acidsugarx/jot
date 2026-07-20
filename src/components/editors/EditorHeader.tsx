@@ -1,3 +1,16 @@
+/**
+ * <file_navigator>
+ * <purpose>Top bar of the Yougile task editor: back-to-parent navigation, task color dot, Subtask/Task label, and the close button.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx` — renders `<EditorHeader>` and supplies `onNavigateBack`, `parentTask`, `colorHex`, `onClose`.
+ * - `src/types/yougile.ts` — `YougileTask` type for the optional `parentTask`.
+ * </navigation>
+ * <touchpoints>
+ * - ADD a header control → add the element here and pass any new handler from `YougileTaskEditor`.
+ * - CHANGE the "Subtask vs Yougile Task" labelling → edit the label branch keyed on `parentTask`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // ── Editor Header — navigation, color dot, title, close button ────────────
 //
 // Extracted from YougileTaskEditor.tsx (Phase 4).

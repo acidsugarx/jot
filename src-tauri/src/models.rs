@@ -1,3 +1,25 @@
+//! <file_navigator>
+//! <purpose>Shared domain types and IPC DTOs for the whole crate: `Task`, `TaskPriority`, `KanbanColumn`, `Checklist`, `Tag`, `TaskTemplate`, `AppSettings`, `YougileSyncState`, plus the `*Input` request payloads.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/` — persists and returns these structs; `KanbanColumn.status_key` ↔ `Task.status`.
+//! - `src-tauri/src/parser.rs` — uses `TaskPriority` and defines `ParsedTaskInput` from raw capture text.
+//! - `src/types.ts` / `src/types/yougile.ts` — frontend mirrors of these types; keep in sync.
+//!
+//! </navigation>
+//! <invariants>
+//! - Every type crossing the IPC boundary uses `#[serde(rename_all = "camelCase")]` to match the TypeScript shapes.
+//! - `Task.status` maps to a `KanbanColumn.status_key`, or the literal `"archived"`.
+//! - Optional update fields use `Option<Option<T>>` (double-option) to distinguish "leave unchanged" from "clear to null".
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a persisted field → struct here + migration in `src-tauri/src/db/migrations.rs` + matching TS type.
+//! - CHANGE an enum (e.g. `TaskPriority`) → update `parser.rs` vocabulary and the frontend type.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
+
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]

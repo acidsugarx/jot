@@ -1,3 +1,21 @@
+/**
+ * <file_navigator>
+ * <purpose>Subtask management for LOCAL tasks: add a child task (via `parentId`), toggle done, delete. Shows a done-count progress line. Embedded inside `TaskEditorPane`.</purpose>
+ * <navigation>
+ * - `src/store/use-task-store.ts` — `createTask({ title, parentId })`, `updateTaskStatus`, `deleteTask`.
+ * - `src/types.ts` — local `Task` type.
+ * - `src/components/TaskEditorPane.tsx` — host; calls `onSelect(taskId)` to drill into a subtask.
+ * </navigation>
+ * <invariants>
+ * - Subtasks are full local tasks whose `parentId` links them; never invent a separate subtask table.
+ * - Call `onUpdate()` after every mutation so the parent refetches.
+ * </invariants>
+ * <touchpoints>
+ * - ADD reordering / nesting → extend the store query and the render here.
+ * - CHANGE done semantics → keep `updateTaskStatus` the single path.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useState } from 'react';
 import { useTaskStore } from '@/store/use-task-store';
 import { Plus, Trash2 } from 'lucide-react';

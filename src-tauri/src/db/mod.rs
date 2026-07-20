@@ -1,3 +1,25 @@
+//! <file_navigator>
+//! <purpose>Database layer root: owns `DatabaseState` (the shared `Arc<Mutex<Connection>>`) and most `#[tauri::command]` CRUD over tasks/columns/templates/checklists/tags/settings/notes/accounts.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/migrations.rs` — schema init + seeding, called from `init_database` here.
+//! - `src-tauri/src/db/{tasks,columns,templates,checklists,tags}.rs` — table helpers invoked by the commands below.
+//! - `src-tauri/src/db/{settings,notes,yougile_accounts,utils}.rs` — settings, zettel notes, keyring accounts, shared helpers.
+//! - `src-tauri/src/models.rs` — request/response structs and `Task`/`KanbanColumn` types passed across these commands.
+//! - `src-tauri/src/provider/local.rs` — reads via `DatabaseState::with_connection` instead of the command layer.
+//!
+//! </navigation>
+//! <invariants>
+//! - `with_connection` is the canonical DB access path for non-command code; always acquire the Mutex through it.
+//! - All commands take `State<DatabaseState>`; never open a second connection to the same SQLite file.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a CRUD command → write the `#[tauri::command]` here, register it in `src-tauri/src/lib.rs` `invoke_handler!`, bump the command count in `AGENTS.md` `### Counts`.
+//! - ADD a table/column → extend `migrations.rs` first, then add the helper in the matching `db/*.rs` module.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 pub(crate) mod checklists;
 pub(crate) mod columns;
 mod migrations;

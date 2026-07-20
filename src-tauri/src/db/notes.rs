@@ -1,3 +1,22 @@
+//! <file_navigator>
+//! <purpose>Zettel note generation: writes a timestamped Markdown note into the configured vault directory and returns its canonical path for `linked_note_path`.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/mod.rs` — `open_linked_note` / task creation call `create_zettel_note`.
+//! - `src-tauri/src/db/settings.rs` — `resolve_vault_dir` supplies the vault root.
+//! - `src-tauri/src/db/utils.rs` — `slugify_title` builds the filename slug.
+//!
+//! </navigation>
+//! <invariants>
+//! - Never write outside the resolved vault directory; `fs::create_dir_all` only the vault root.
+//! - Filenames are `YYYYMMDDHHMM-<slug>.md`; always return a canonicalized path.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - CHANGE the note format → edit `format_note`; keep the YAML front-matter stable so external tools parse it.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 use std::{fs, path::PathBuf};
 
 use chrono::Utc;

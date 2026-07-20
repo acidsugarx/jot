@@ -1,3 +1,22 @@
+/**
+ * <file_navigator>
+ * <purpose>Renders Yougile task sticker/label fields (state selects + free-text inputs) and current-value chips, with j/k/l/h vim cycling on selects.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx` — composes this; supplies sticker definitions, values, lookups, and `onStickerChange`.
+ * - `src/hooks/use-focusable.ts` — registers each `StickerField` in the focus engine.
+ * - `src/lib/yougile-editor.ts` — `formatStickerValue` for chip labels.
+ * - `src/lib/focus-engine.ts` — enters INSERT mode on field activation.
+ * </navigation>
+ * <invariants>
+ * - `baseIndex + stickerIndex` must yield unique focus ids within the editor's field index space.
+ * - Returns null when there are no definitions and no values.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a new sticker input mode → extend `StickerDef` and mirror the `optionValues` scheme.
+ * - CHANGE chip label formatting → update `formatStickerValue` in `src/lib/yougile-editor.ts`, not here.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // ── Sticker Section — Yougile task sticker/label fields ─────────────────────
 //
 // Extracted from YougileTaskEditor.tsx (Phase 4).

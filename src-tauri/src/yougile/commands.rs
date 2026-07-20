@@ -1,3 +1,27 @@
+//! <file_navigator>
+//! <purpose>LEGACY IPC layer: ~23 `#[tauri::command]`s exposing Yougile auth, projects, boards, columns, tasks, chat, files, and stickers. Also holds shared non-command logic (`fetch_board_tasks_inner`, `apply_raw_input` NLP wiring) reused by the sync engine.</purpose>
+//! <navigation>
+//! - `src-tauri/src/lib.rs` — registers these commands in `invoke_handler!` (~line 667).
+//! - `src-tauri/src/yougile/client.rs` — `YougileClient` methods each command calls.
+//! - `src-tauri/src/provider/sync.rs` — reuses `fetch_board_tasks_inner`.
+//! - `src-tauri/src/parser.rs` — `parse_task_input` drives `apply_raw_input`.
+//! - Frontend `src/store/use-yougile-store.ts` — invokes these by name.
+//!
+//! </navigation>
+//! <invariants>
+//! - Command names are the stable frontend IPC contract — renaming breaks `invoke()` calls in the yougile store.
+//! - `fetch_board_tasks_inner` is shared by command + sync — keep it free of `#[tauri::command]` attributes.
+//! - Commands take a Tauri `State<DatabaseState>` for account/key resolution; never assume a global client.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a command → annotate `#[tauri::command]`, register in `lib.rs` `invoke_handler!`, bump the AGENTS.md command count, add the frontend `invoke()`.
+//! - RENAME a command → update every frontend call site in `use-yougile-store.ts`.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
+
 use super::auth;
 use super::models::*;
 use crate::db::DatabaseState;

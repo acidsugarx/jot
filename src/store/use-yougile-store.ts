@@ -1,3 +1,27 @@
+/**
+ * <file_navigator>
+ * <purpose>Zustand store being phased out (Phase 3 re-architecture). Proxies provider-aware state (`activeSource` / `yougileEnabled` / `yougileContext`) into `use-task-store`; still owns Yougile metadata (accounts, projects, boards, columns, tasks, stickers, chat, files) and the provider sync engine.</purpose>
+ * <navigation>
+ * - `src/store/use-task-store.ts` — the shared provider-aware hub this store proxies into.
+ * - `src/types/yougile.ts` — all Yougile domain types and the `ActiveSource` type.
+ * - `src-tauri/src/yougile/commands.rs` — Yougile REST commands invoked here.
+ * - `src-tauri/src/provider/sync.rs` — `start_provider_sync` / `stop_provider_sync` backend engine.
+ * - `src/components/*` — consumers; always subscribe via `useShallow` selectors.
+ * </navigation>
+ * <invariants>
+ * - Always subscribe via `useShallow` selectors; never call `useYougileStore()` bare.
+ * - `applySyncState()` mirrors provider-aware state into `use-task-store` AND clears stale hierarchy arrays when account/project/board changes.
+ * - 30s task polling runs in the Rust provider engine (`start_provider_sync`, `intervalMs: 30_000`), not a frontend timer.
+ * - Guard every `invoke()` with `isTauriAvailable()`; wrap network calls in `withTimeout` (15s).
+ * - The `@deprecated` provider-aware getters exist for backward compatibility — prefer `use-task-store`.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a Yougile command → invoke it here and extend `YougileState`.
+ * - MOVE state out (Phase 3b) → migrate into `use-task-store` / domain modules; update the store table in `AGENTS.md`.
+ * - CHANGE the sync interval → edit `intervalMs` in `startSync()`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // ── Re-export wrapper for backward compatibility ──────────────────────────────
 //
 // Phase 3 migration: use-yougile-store is being phased out.

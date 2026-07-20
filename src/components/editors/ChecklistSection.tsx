@@ -1,3 +1,22 @@
+/**
+ * <file_navigator>
+ * <purpose>Renders a Yougile task's checklists (progress bar + vim-navigable items with inline edit/toggle); a feature section of the Yougile task editor.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx` — composes this section and supplies the toggle/commit callbacks.
+ * - `src/components/editors/EditorField.tsx` — wraps each checklist item for focus-engine navigation.
+ * - `src/lib/focus-engine.ts` — flips INSERT/NORMAL on edit start and Escape.
+ * - `src/types/yougile.ts` — `YougileChecklist` shape consumed here.
+ * </navigation>
+ * <invariants>
+ * - Returns null when `checklists` is empty — never render an empty section shell.
+ * - `checklistBaseIndex` offsets per-item focus indices and must stay unique across the editor's field index space.
+ * </invariants>
+ * <touchpoints>
+ * - ADD an inline checklist action (add/delete item) → lift the handler into `YougileTaskEditor` and pass as prop; keep this component presentational.
+ * - EDIT the `YougileChecklist` shape → update `src/types/yougile.ts` and the commit callbacks in `YougileTaskEditor`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // ── Checklist Section — Yougile task checklists ────────────────────────────
 //
 // Extracted from YougileTaskEditor.tsx (Phase 4).

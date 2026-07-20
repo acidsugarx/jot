@@ -1,3 +1,20 @@
+/**
+ * <file_navigator>
+ * <purpose>Full-screen image viewer for Yougile attachments: toggles native window fullscreen on open and restores it on close; opens the full-res original via the `open_url` command.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx` — owns the `src` state and renders/closes this overlay.
+ * - Rust `open_url` command (`src-tauri/src/lib.rs`) — opens the full-resolution URL in the browser.
+ * </navigation>
+ * <invariants>
+ * - Always restores fullscreen on unmount when it was toggled on — never leave the window stuck fullscreened.
+ * - Returns null when `src` is null.
+ * </invariants>
+ * <touchpoints>
+ * - CHANGE the preview-URL suffix stripping → edit the regex here.
+ * - RENAME `open_url` → update the `invoke` call here and the Rust command name.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // ── Image Preview Overlay — full-screen image viewer ──────────────────────
 //
 // Extracted from YougileTaskEditor.tsx (Phase 4).

@@ -1,4 +1,21 @@
-// Yougile frontend types — mirror the Rust models with camelCase
+/**
+ * <file_navigator>
+ * <purpose>Frontend TypeScript types mirroring Yougile's REST models in camelCase — `YougileTask`, account/project/board/column/user/sticker/checklist/time-tracking types, `YougileContext`/`YougileSyncState`, and `TaskTemplate` inputs. Legacy dual-system alongside `Task` in `src/types.ts`.</purpose>
+ * <navigation>
+ * - `src-tauri/src/yougile/models.rs` — Rust source of truth; this file mirrors it (serde renames live at the boundary).
+ * - `src/store/use-yougile-store.ts`, `src/components/YougileTaskEditor.tsx`, `src/components/editors/**` — primary consumers.
+ * - `src/lib/yougile-editor.ts`, `src/lib/settings-navigation.ts` — import checklist/context types.
+ * </navigation>
+ * <invariants>
+ * - Field names are camelCase here and snake_case in Rust — keep the serde rename boundary intact; never mix conventions across it.
+ * - API-driven fields are optional (`?`) — never assume presence; always null/undefined-guard.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a Yougile API field → mirror it here AND in `src-tauri/src/yougile/models.rs`.
+ * - CHANGE/REMOVE a field → grep its type name and update every consumer.
+ * </touchpoints>
+ * </file_navigator>
+ */
 
 export interface YougileCompany {
   id: string;

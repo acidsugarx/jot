@@ -1,3 +1,25 @@
+//! <file_navigator>
+//! <purpose>`TaskProvider` impl for Yougile. `DbBoundYougileProvider` adapts the LEGACY `yougile::client` REST API to `UnifiedTask`, resolving auth per-call via `YougileProviderContext` (account id).</purpose>
+//! <navigation>
+//! - `src-tauri/src/provider/mod.rs` — `TaskProvider` trait + `UnifiedTask` + `yougile_status_to_unified`.
+//! - `src-tauri/src/yougile/client.rs` — `YougileClient` it drives.
+//! - `src-tauri/src/yougile/auth.rs` — `client_for_account` used to build the client.
+//! - `src-tauri/src/yougile/models.rs` — `YougileTask` ↔ `UnifiedTask` conversion.
+//!
+//! </navigation>
+//! <invariants>
+//! - `client()` builds a fresh `YougileClient` from the stored account API key; returns `ProviderError` on missing auth.
+//! - Status derived only via `yougile_status_to_unified(completed, archived)`.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a Yougile field to expose → extend `yougile_to_unified` and `create_to_yougile` mappings.
+//! - CHANGE account resolution → update `client()` and `YougileProviderContext` together.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
+
 use super::{
     yougile_status_to_unified, CreateUnifiedTask, ProviderError, TaskFilter, TaskProvider,
     UnifiedTask, UpdateUnifiedTask,

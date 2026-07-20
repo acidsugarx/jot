@@ -1,3 +1,23 @@
+/**
+ * <file_navigator>
+ * <purpose>Drag-and-drop kanban surface (`@dnd-kit`) operating in two modes: local (full CRUD + column reorder) and Yougile (read-only columns, moves delegated to the yougile store).</purpose>
+ * <navigation>
+ * - `src/components/KanbanColumn.tsx` — sortable column; `src/components/KanbanTaskCard.tsx` — draggable card.
+ * - `src/store/use-task-store.ts` — local columns/tasks, `updateTaskStatus`, `reorderColumns`, `createColumn`.
+ * - `src/store/use-yougile-store.ts` — Yougile task moves performed on drag end.
+ * - `src/Dashboard.tsx` — mounts the board for the kanban view, passing Yougile columns/tasks when in Yougile source.
+ * </navigation>
+ * <invariants>
+ * - Yougile mode is active iff BOTH `yougileColumns` and `yougileTasksByColumn` are provided.
+ * - `localColumns` is the optimistic order; never overwrite it from the store while a drag (`activeColumn`/`activeTask`) is in progress.
+ * - DnD identity uses `id`; `active.data.current.type` distinguishes `'Task'` vs `'Column'`.
+ * </invariants>
+ * <touchpoints>
+ * - ADD cross-column move semantics → extend `handleDragEnd` (local: `updateTaskStatus`; Yougile: store action).
+ * - CHANGE column width/layout → edit here and mirror the placeholder styling in `KanbanColumn.tsx`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useState, useMemo, useEffect, useRef } from 'react';
 import {
   DndContext,

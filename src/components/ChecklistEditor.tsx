@@ -1,3 +1,21 @@
+/**
+ * <file_navigator>
+ * <purpose>Checklist CRUD editor for LOCAL tasks: create checklists, add/toggle/delete checklist items. Embedded inside `TaskEditorPane`.</purpose>
+ * <navigation>
+ * - `src/store/use-task-store.ts` — checklist actions (`createChecklist`, `addChecklistItem`, `updateChecklistItem`, `deleteChecklist`, `deleteChecklistItem`).
+ * - `src/types.ts` — `Checklist` / `ChecklistItem` shapes.
+ * - `src/components/TaskEditorPane.tsx` — host that passes `taskId`, `checklists`, and an `onUpdate` refetch callback.
+ * </navigation>
+ * <invariants>
+ * - Every mutation calls `onUpdate()` afterwards so the parent re-fetches; never mutate the `checklists` prop directly.
+ * - Ignore empty/whitespace inputs when creating a checklist or adding an item.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a checklist field (e.g. due date) → extend `Checklist`/`ChecklistItem` in `types.ts`, the store action, and the render here.
+ * - CHANGE item completion semantics → keep `updateChecklistItem` as the single persistence path.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useState } from 'react';
 import { useTaskStore } from '@/store/use-task-store';
 import { Plus, Trash2 } from 'lucide-react';

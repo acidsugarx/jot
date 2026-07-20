@@ -1,3 +1,28 @@
+//! <file_navigator>
+//! <purpose>NEW provider-based task abstraction (see `plans/yougile-rearchitecture.md`): defines the `TaskProvider` trait, `UnifiedTask`, `ProviderError`, and the `TaskEngine` registry that fronts local + Yougile behind one surface.</purpose>
+//! <navigation>
+//! - `src-tauri/src/provider/local.rs` — `DbBoundLocalProvider` impl (wraps `db::tasks`).
+//! - `src-tauri/src/provider/yougile.rs` — `DbBoundYougileProvider` impl (wraps `yougile::client`).
+//! - `src-tauri/src/provider/sync.rs` — `SyncManager` background polling.
+//! - `src-tauri/src/lib.rs` — constructs providers + registers the engine as Tauri state.
+//! - `src-tauri/src/models.rs` / `src-tauri/src/db/mod.rs` — underlying model + persistence.
+//!
+//! </navigation>
+//! <invariants>
+//! - `UnifiedTask.status` is always normalized to one of: `todo`, `in_progress`, `done`, `archived`.
+//! - Provider ids are stable strings (`local`, `yougile`); `TaskEngine::register` dedupes by id (last wins).
+//! - `active_provider()` falls back to `local` when the requested id is unknown — never returns nothing.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a provider → implement `TaskProvider`, then register it with `TaskEngine` in `lib.rs` setup.
+//! - EDIT `UnifiedTask` fields → update both provider impls and the matching frontend type.
+//! - CHANGE status vocabulary → update `normalize_local_status` / `yougile_status_to_unified` here.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
+
 #![allow(dead_code)]
 
 pub mod local;

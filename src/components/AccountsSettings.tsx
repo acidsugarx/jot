@@ -1,3 +1,22 @@
+/**
+ * <file_navigator>
+ * <purpose>Yougile account management UI in the Settings window: list accounts, log in (email/password), pick a company/org, and remove accounts.</purpose>
+ * <navigation>
+ * - `src/store/use-yougile-store.ts` — all account actions (`login`, `addAccount`, `removeAccount`, `fetchAccounts`) and the `accounts` list.
+ * - `src/types/yougile.ts` — `YougileCompany` type for the org picker.
+ * - `src/Settings.tsx` — renders this component under the Accounts tab.
+ * </navigation>
+ * <invariants>
+ * - The wizard is a 3-step machine (`list` → `credentials` → `company`); never skip the company-select step after a successful login.
+ * - Always reset `email` / `password` / `companies` after a successful `addAccount`.
+ * - Surface store errors to the user; never swallow a failed login silently.
+ * </invariants>
+ * <touchpoints>
+ * - ADD an auth provider (e.g. token login) → add a step variant and wire the store action.
+ * - CHANGE the account model → update `useYougileStore` actions and the list render together.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useEffect, useState, useCallback } from 'react';
 import { Plus, Trash2, Loader2 } from 'lucide-react';
 import { useYougileStore } from '@/store/use-yougile-store';

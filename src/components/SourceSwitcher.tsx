@@ -1,3 +1,21 @@
+/**
+ * <file_navigator>
+ * <purpose>Dashboard toggle between `local` and `yougile` task sources, plus a Yougile organization/account picker. Hidden entirely when Yougile is disabled.</purpose>
+ * <navigation>
+ * - `src/store/use-yougile-store.ts` — owns `activeSource`, accounts, and `yougileContext`; this component reads and mutates them.
+ * - `src-tauri/src/lib.rs` (`invoke('open_settings_window')`) — opened when no accounts exist so the user can add one.
+ * - `src/Dashboard.tsx` — mounts this switcher in the header.
+ * </navigation>
+ * <invariants>
+ * - Render nothing when `yougileEnabled` is false.
+ * - Switching to `yougile` with zero accounts redirects to the settings window instead of entering Yougile source.
+ * - Switching account resets the Yougile context (project/board cleared) and re-fetches projects.
+ * </invariants>
+ * <touchpoints>
+ * - CHANGE account-selection flow → update this component and `setYougileContext` in the yougile store.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useState, useRef, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Monitor, Cloud, ChevronDown } from 'lucide-react';

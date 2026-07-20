@@ -1,3 +1,23 @@
+/**
+ * <file_navigator>
+ * <purpose>The `settings` window root: horizontal tabbed config (General, Vault, Appearance, Accounts). `captureKeys={false}`, so only `h`/`l` tab switching and `Escape` are intercepted.</purpose>
+ * <navigation>
+ * - `src/main.tsx` — mounts this root when `label === 'settings'`; Yougile sync is intentionally NOT initialized for it.
+ * - `src/components/AccountsSettings.tsx` — the Accounts tab (Yougile account management).
+ * - `src/lib/settings-navigation.ts` — `consumeStoredSettingsTab` + `SETTINGS_NAVIGATION_EVENT` let other windows deep-link to a tab.
+ * - `src/store/use-task-store.ts` — persists settings/theme; `theme-changed` event is emitted app-wide.
+ * </navigation>
+ * <invariants>
+ * - Keep `Tab` union and `baseTabIds`/`tabDefs` in lockstep — every id must have a definition.
+ * - This window must NOT subscribe to Yougile sync (see the guard in `main.tsx`).
+ * - Settings edits auto-save on change (blur/keydown); never add an explicit Save button.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a settings tab → extend the `Tab` union, `baseTabIds`, and `tabDefs`, then handle `h`/`l` wrap-around.
+ * - ADD a cross-window deep link → consume it via `settings-navigation.ts`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useEffect, useState, useRef } from 'react';
 import { FolderOpen, Keyboard, Database, Palette, Users } from 'lucide-react';
 import { open } from '@tauri-apps/plugin-dialog';

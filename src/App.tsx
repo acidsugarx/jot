@@ -1,3 +1,26 @@
+/**
+ * <file_navigator>
+ * <purpose>The `main` window root: the quick-capture overlay (Opt+Space). INSERT mode types a task with inline NLP; NORMAL mode navigates/toggles/edits/deletes existing tasks; a picker chain selects org→project→board→template→columns before capture.</purpose>
+ * <navigation>
+ * - `src/main.tsx` — mounts this root when `label === 'main'`; it runs under `FocusProvider captureKeys`.
+ * - `src/store/use-task-store.ts` + `src/store/use-yougile-store.ts` + `src/store/use-template-store.ts` — task sources and templates the bar captures into.
+ * - `src/components/HighlightedInput.tsx` — NLP syntax highlighting mirroring `src-tauri/src/parser.rs`.
+ * - `src/components/YougileTaskEditor.tsx` — `embedded` task editor shown in the overlay.
+ * - `src/lib/focus-actions.ts` — NORMAL-mode key dispatch (j/k/x/e/d/s/m/`:`).
+ * - `src/lib/capture-keys.ts` — blocks focus keys during picker mode.
+ * </navigation>
+ * <invariants>
+ * - The overlay hides on blur with debouncing; suppress the hide while in a picker, a dialog, or `editingTask` is set.
+ * - `onEscape` must close the inline editor (`setEditingTaskId(null)`) when editing, not hide the whole window.
+ * - Never call Tauri APIs without `isTauriAvailable()` guards; the bar must degrade in browser dev mode.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a picker level → extend the picker state machine and raise/lower `setCaptureKeysBlocked`.
+ * - ADD a NORMAL verb → register it via `useRegisteredNormalKeyActions`, do not hardcode in the keydown handler.
+ * - CHANGE capture input grammar → mirror it in `HighlightedInput` and `parser.rs`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useEffect, useLayoutEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { setCaptureKeysBlocked } from '@/lib/capture-keys';
 import { invoke } from '@tauri-apps/api/core';

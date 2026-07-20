@@ -1,3 +1,23 @@
+/**
+ * <file_navigator>
+ * <purpose>Unified kanban card rendering both local `Task` and `YougileTask`; merges the `@dnd-kit` sortable ref with the focus-engine ref and selects/opens the task on click.</purpose>
+ * <navigation>
+ * - `src/types.ts` / `src/types/yougile.ts` — `Task` and `YougileTask` shapes unified as `CardTask`.
+ * - `src/hooks/use-focusable.ts` — registers the card into the focus tree (`pane: 'task-view'`).
+ * - `src/store/use-task-store.ts` / `src/store/use-yougile-store.ts` — `selectTask` + `setIsEditorOpen` on activate.
+ * - `src/components/KanbanColumn.tsx` — renders cards; `isOverlay` variant is the DnD drag preview.
+ * </navigation>
+ * <invariants>
+ * - The `isYougile()` predicate narrows `CardTask` via `provider`/`columnId`+`completed`; never assume one shape.
+ * - `mergedRef` must set BOTH the dnd-kit `setNodeRef` and the focus `focusRef`, or drag/focus break.
+ * - While dragging (non-overlay), render only the translucent placeholder.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a task metadata badge → extend both the local and Yougile render branches.
+ * - ADD a unified `provider` field to local tasks → simplify the `isYougile` predicate and `CardTask` narrowing.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Task } from '@/types';

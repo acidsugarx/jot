@@ -1,3 +1,21 @@
+/**
+ * <file_navigator>
+ * <purpose>React hook that registers a focusable item/node into the focus engine, reports selection state, auto-scrolls into view, and syncs the engine on mouse down.</purpose>
+ * <navigation>
+ * - `src/hooks/use-focus-engine.ts` — engine context resolution and store subscription.
+ * - `src/lib/focus-engine.ts` — `registerNode` / `unregisterNode` / `focusNode` engine actions.
+ * - `src/components/*` — every keyboard-navigable list item consumes this hook.
+ * </navigation>
+ * <invariants>
+ * - Store callbacks (`onSelect` / `onActivate` / `onEnter`) and options in refs so the registration effect stays structurally stable; never add inline arrow callbacks to the effect dep array (churn resets `activeIndex`).
+ * - Every `registerNode` must be balanced by `unregisterNode` on cleanup.
+ * - Disabled items must not register a node or steal focus.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a callback → extend `UseFocusableOptions`, store it in a ref, and wire it into `registerNode`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useEffect, useRef } from 'react';
 import type { MutableRefObject } from 'react';
 

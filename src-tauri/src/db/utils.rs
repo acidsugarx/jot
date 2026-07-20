@@ -1,3 +1,21 @@
+//! <file_navigator>
+//! <purpose>Shared db helpers: error formatting, patch-query builder, id validation, ISO timestamps, slugification, and input normalization used by every table module.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/{tasks,columns,templates,checklists,tags,settings,notes,yougile_accounts}.rs` — all consume these.
+//! - `src-tauri/src/db/mod.rs` — also uses `require_non_empty_id` and `timestamp`.
+//!
+//! </navigation>
+//! <invariants>
+//! - `build_patch_query` always appends `WHERE id = ?`; callers must pass exactly one bound id.
+//! - `normalize_*` helpers must run on every user-supplied field before insert to enforce non-empty / trimmed rules.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a normalization rule → add the helper here and apply it at every call site that stores that field.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 use chrono::Utc;
 
 pub(crate) fn db_error(action: &str, error: impl std::fmt::Display) -> String {

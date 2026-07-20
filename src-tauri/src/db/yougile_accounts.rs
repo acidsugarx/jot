@@ -1,3 +1,23 @@
+//! <file_navigator>
+//! <purpose>Yougile account persistence + secret storage: stores account rows in SQLite and the API key in the OS keyring (`#[cfg(test)]` swaps in an in-memory map).</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/mod.rs` — command layer for account CRUD.
+//! - `src-tauri/src/db/utils.rs` — `db_error`, `timestamp`.
+//! - `src-tauri/src/yougile/auth.rs` / `src-tauri/src/yougile/client.rs` — consume stored keys at request time.
+//!
+//! </navigation>
+//! <invariants>
+//! - API keys live ONLY in the keyring (test: in-memory map), never in the SQLite account row.
+//! - The keyring service is `dev.acidsugarx.jot.yougile`; entries are keyed by account id.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - CHANGE the keyring service/entry scheme → update both `#[cfg(test)]` and `#[cfg(not(test))]` variants together.
+//! - ADD an account field → bump `migrations.rs`, extend the helpers, update the account model.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 #[cfg(test)]
 use std::collections::HashMap;
 #[cfg(test)]

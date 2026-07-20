@@ -1,3 +1,23 @@
+//! <file_navigator>
+//! <purpose>SQLite helpers for the `tags` table + `task_tags` join: tag CRUD and task↔tag association.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/mod.rs` — command layer (`create_tag`, `update_tag`, `delete_tag`, `set_task_tags`, `get_task_tags`).
+//! - `src-tauri/src/db/utils.rs` — `build_patch_query` for updates.
+//! - `src-tauri/src/db/migrations.rs` — `tags` / `task_tags` schema (FK-constrained join table).
+//! - `src-tauri/src/models.rs` — `Tag` struct.
+//!
+//! </navigation>
+//! <invariants>
+//! - Tag `color` defaults to `#6b7280` when unset.
+//! - `task_tags` rows cascade-delete with both `tasks` and `tags`; never leave orphan associations.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a tag field → bump `migrations.rs`, extend SELECT/INSERT here, update `Tag` in `models.rs`.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 use rusqlite::{params, Connection};
 
 use crate::models::Tag;

@@ -1,3 +1,19 @@
+/**
+ * <file_navigator>
+ * <purpose>React class error boundary that catches unhandled render exceptions and shows a recovery UI with a reload button instead of a white screen.</purpose>
+ * <navigation>
+ * - `src/main.tsx` — wraps each window root (`main`, `dashboard`, `settings`) with this boundary.
+ * </navigation>
+ * <invariants>
+ * - Must be a class component (React error boundaries require `getDerivedStateFromError` / `componentDidCatch`).
+ * - `handleReload` only clears local error state; it does not reload the OS window.
+ * - `windowLabel` is logged with the error to identify which window crashed.
+ * </invariants>
+ * <touchpoints>
+ * - ADD per-window crash telemetry → extend `componentDidCatch`, keeping `windowLabel` propagation in `src/main.tsx`.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface ErrorBoundaryProps {

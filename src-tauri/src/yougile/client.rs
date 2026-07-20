@@ -1,3 +1,26 @@
+//! <file_navigator>
+//! <purpose>`YougileClient` — LEGACY reqwest HTTP wrapper for the Yougile v2 REST API (`https://yougile.com/api-v2`). Holds one API key; exposes companies/auth, projects, boards, columns, tasks, users, stickers, chat, and file upload/download.</purpose>
+//! <navigation>
+//! - `src-tauri/src/yougile/models.rs` — request/response types it (de)serializes.
+//! - `src-tauri/src/yougile/auth.rs` — constructs clients from stored account keys.
+//! - `src-tauri/src/yougile/commands.rs` — Tauri commands that call these methods.
+//! - `src-tauri/src/provider/yougile.rs` — NEW provider that drives this client.
+//!
+//! </navigation>
+//! <invariants>
+//! - All keyed requests send `Authorization: Bearer {api_key}`; auth endpoints (`get_companies`, `create_api_key`) are keyless.
+//! - HTTP client has a 30s timeout; falls back to a default client if the builder fails.
+//! - Errors return `Result<_, String>` with human-readable context — no panics on network/parse failures.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD an endpoint → add the method here, its model in `models.rs`, and (if exposed) a command in `commands.rs`.
+//! - CHANGE base URL / auth header → update `BASE_URL` and `check_status` in one place.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
+
 use super::models::*;
 use reqwest::{Client, StatusCode};
 

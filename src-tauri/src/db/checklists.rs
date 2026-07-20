@@ -1,3 +1,22 @@
+//! <file_navigator>
+//! <purpose>SQLite helpers for `checklists` + `checklist_items`: nested checklist data for a task, joined and ordered by position.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/mod.rs` — command layer (`create_checklist`, `add_checklist_item`, `update_checklist_item`, ...).
+//! - `src-tauri/src/db/utils.rs` — `build_patch_query` for item updates.
+//! - `src-tauri/src/db/migrations.rs` — `checklists` / `checklist_items` schema.
+//! - `src-tauri/src/models.rs` — `Checklist`, `ChecklistItem` types.
+//!
+//! </navigation>
+//! <invariants>
+//! - Items are children of checklists via `checklist_id`; both are scoped to a `task_id` and ordered by `position`.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a field → bump `migrations.rs`, extend the SELECT/INSERT column lists here, update `models.rs`.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 use rusqlite::{params, Connection};
 
 use crate::models::{Checklist, ChecklistItem};

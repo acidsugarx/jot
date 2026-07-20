@@ -1,3 +1,27 @@
+/**
+ * <file_navigator>
+ * <purpose>Zustand store for local tasks and the provider-aware hub. Manages columns, task CRUD, checklists, tags, subtasks, settings, and theme; maps Yougile tasks into the unified `Task` type and broadcasts cross-window events.</purpose>
+ * <navigation>
+ * - `src/types.ts` — `Task` / `CreateTaskInput` / `UpdateTaskInput` / `AppSettings` shapes consumed here.
+ * - `src/types/yougile.ts` — `YougileTask` / `YougileContext` / `ActiveSource` (re-imported from below).
+ * - `src/store/use-yougile-store.ts` — re-exports provider-aware state and imports the `ActiveSource` type.
+ * - `src-tauri/src/db/mod.rs` — Rust commands invoked here (`get_tasks`, `create_task`, `update_task_status`, …).
+ * - `src/components/*` — consumers; always subscribe via `useShallow` selectors.
+ * </navigation>
+ * <invariants>
+ * - Always subscribe via `useShallow` selectors; never call `useTaskStore()` bare (causes re-render storms).
+ * - Local tasks are tagged `provider: 'local'`; Yougile tasks are mapped via `yougileToTask` to `provider: 'yougile'`.
+ * - `fetchTasks()` branches on `activeProvider` — `'yougile'` delegates to `fetchYougileTasks()`.
+ * - `listenForUpdates()` ignores events whose `sourceWindowLabel` equals this window (prevents echo loops).
+ * - Guard every `invoke()` with `isTauriAvailable()`.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a Tauri command → call it via `invoke()`, add the action to `TaskState`, and bump the command count in `AGENTS.md`.
+ * - ADD/RENAME a cross-window event → update the event constant, `listenForUpdates()`, and the Cross-Window Sync table in `AGENTS.md`.
+ * - CHANGE the `Task` shape → update `src/types.ts` and the `yougileToTask` mapping.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { create } from 'zustand';
 import { invoke } from '@tauri-apps/api/core';
 import { emit, listen } from '@tauri-apps/api/event';

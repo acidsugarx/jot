@@ -1,3 +1,22 @@
+/**
+ * <file_navigator>
+ * <purpose>Pure NLP autocomplete logic for the capture input — detects `#tag` / `!priority` / `@zettel` tokens under the cursor and builds suggestion lists.</purpose>
+ * <navigation>
+ * - `src/components/HighlightedInput.tsx` — consumes `detectNlpContext` for inline highlighting and suggestions.
+ * - `src/App.tsx` — capture bar applies suggestions on accept.
+ * - `src-tauri/src/parser.rs` — the backend parser mirrors this grammar for server-side extraction.
+ * </navigation>
+ * <invariants>
+ * - `detectNlpContext` is pure: the same `(text, cursorPos, existingTags)` always yields the same result; no side effects.
+ * - Returns `null` when the token under the cursor does not start with `#`, `!`, or `@`.
+ * - When a typed `#tag` filter has no exact match, always offer the "create new tag" affordance.
+ * </invariants>
+ * <touchpoints>
+ * - ADD an operator (e.g. `+project`) → add a branch here, mirror it in `src-tauri/src/parser.rs` and `HighlightedInput`.
+ * - CHANGE the priority vocabulary → update `PRIORITY_SUGGESTIONS` and the matching parser/types.
+ * </touchpoints>
+ * </file_navigator>
+ */
 export interface NlpSuggestion {
   id: string;
   label: string;

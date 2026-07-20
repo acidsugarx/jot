@@ -1,3 +1,22 @@
+/**
+ * <file_navigator>
+ * <purpose>Shared Yougile constants and small utilities: task color options + lookup, tracked-hours formatting, the `isYougileTask` type guard (unified + legacy shapes), and priority dot classes.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx`, `src/components/KanbanTaskCard.tsx` — color/sticker rendering.
+ * - `isYougileTask` narrows the legacy `Task | YougileTask` union (dual system — see AGENTS.md).
+ * - `src/lib/yougile-editor.ts` — sibling helpers for editor data shaping.
+ * </navigation>
+ * <invariants>
+ * - `isYougileTask` MUST recognize BOTH the unified `provider === 'yougile'` task and the legacy `columnId` + `completed` shape.
+ * - `getYougileTaskColorValue` returns `null` for unknown/missing colors — callers must handle `null`.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a task color → push to `YOUGILE_TASK_COLOR_OPTIONS` (the `*MAP` derives from it).
+ * - ADD a priority level → add an entry to `PRIORITY_DOT_CLASS`.
+ * </touchpoints>
+ * </file_navigator>
+ */
+
 export const YOUGILE_TASK_COLOR_OPTIONS = [
   { value: 'task-primary', label: 'Default', hex: '#7B869E' },
   { value: 'task-gray', label: 'Gray', hex: '#667085' },

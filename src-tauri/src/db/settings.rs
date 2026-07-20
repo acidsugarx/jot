@@ -1,3 +1,23 @@
+//! <file_navigator>
+//! <purpose>SQLite helpers for the key/value `settings` table + `YougileSyncState`: app settings (vault_dir, theme, yougile_enabled) and sync cursor persistence.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/mod.rs` — command layer (`get_settings`, `update_settings`, `update_theme`, `update_yougile_enabled`, ...).
+//! - `src-tauri/src/db/notes.rs` — uses `resolve_vault_dir` defined here.
+//! - `src-tauri/src/provider/sync.rs` — reads/writes `YougileSyncState` (sync cursors).
+//! - `src-tauri/src/models.rs` — `AppSettings`, `YougileSyncState` types.
+//!
+//! </navigation>
+//! <invariants>
+//! - Theme defaults to `"dark"` when unset; `yougile_enabled` defaults to false.
+//! - Settings are stored as text rows keyed by name; booleans are the string `"true"`/`"false"`.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a setting → add the read/write here, add the key to `migrations.rs` seeding if a default is needed, update `AppSettings` in `models.rs` + the TS type.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::models::{AppSettings, YougileSyncState};

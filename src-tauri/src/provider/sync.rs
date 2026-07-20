@@ -1,3 +1,26 @@
+//! <file_navigator>
+//! <purpose>`SyncManager` (NEW) — registered as Tauri managed state; spawns a tokio background loop that polls Yougile and emits `provider-tasks-updated` / `provider-sync-state` events to the frontend.</purpose>
+//! <navigation>
+//! - `src-tauri/src/lib.rs` — registers `SyncManager` as state and starts/stops loops.
+//! - `src-tauri/src/yougile/commands.rs` — `fetch_board_tasks_inner` reused by the poller.
+//! - `src-tauri/src/yougile/auth.rs` — `client_for_account` for per-account auth in the loop.
+//! - Frontend listens for `provider-tasks-updated` / `provider-sync-state`.
+//!
+//! </navigation>
+//! <invariants>
+//! - At most one sync loop per provider id; `start_yougile` stops any existing `"yougile"` loop first.
+//! - The stop flag is an `Arc<AtomicBool>` checked after every sleep; loops must observe it and exit.
+//! - `poll_yougile` currently emits raw `YougileTask[]` JSON (not `UnifiedTask`) — Phase 3 unifies this.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a provider's sync → add a `start_*` method + a keyed entry in the `active` map.
+//! - CHANGE the emitted payload shape → update the frontend listener in the yougile store.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
+
 use std::collections::HashMap;
 use std::sync::{
     atomic::{AtomicBool, Ordering},

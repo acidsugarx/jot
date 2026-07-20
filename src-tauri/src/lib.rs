@@ -1,3 +1,28 @@
+//! <file_navigator>
+//! <purpose>Tauri app entry (`run()`): plugin wiring, multi-window setup, tray, global shortcuts, and registration of all `#[tauri::command]` handlers via `invoke_handler!`.</purpose>
+//! <navigation>
+//! - `src-tauri/src/main.rs` — calls `jot_lib::run()` (this file).
+//! - `src-tauri/src/db/mod.rs` — `init_database`, `DatabaseState`, and most command implementations exposed here.
+//! - `src-tauri/src/provider/mod.rs` / `src-tauri/src/provider/sync.rs` — `TaskProvider`, `UnifiedTask`, `SyncManager` wired into commands and `app.manage`.
+//! - `src-tauri/src/yougile/commands.rs` — Yougile command handlers registered here by path.
+//! - `src/main.tsx` — frontend routes windows by label (`main` / `dashboard` / `settings`).
+//!
+//! </navigation>
+//! <invariants>
+//! - Every `#[tauri::command]` in the crate MUST be listed in `invoke_handler!` (~line 667) or it is unreachable from the frontend.
+//! - Window labels are a fixed contract: `main`, `dashboard`, `settings` — mirror exactly in `src/main.tsx`.
+//! - Capture window is an NSPanel on macOS (`#[cfg(target_os = "macos")]`); other platforms fall back to a normal window.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a Tauri command → implement it, list it in `invoke_handler!`, and bump the command count in `AGENTS.md` `### Counts`.
+//! - ADD a window → create it in `run()` setup and add a matching route in `src/main.tsx`.
+//! - CHANGE a global shortcut → edit `capture_shortcut()` / `dashboard_shortcut()`.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
+
 mod db;
 mod models;
 mod parser;

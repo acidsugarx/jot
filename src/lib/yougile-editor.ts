@@ -1,6 +1,22 @@
 /**
- * Pure helper functions for the Yougile task editor.
- * No React dependencies — safe to import from any component or hook.
+ * <file_navigator>
+ * <purpose>Pure, React-free helper functions for the Yougile task editor: unix-ms↔date-input conversion, chat HTML normalization, attachment-URL resolution, sticker normalization, linkify, and checklist cloning.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx` — primary consumer (dates, stickers, checklists).
+ * - `src/components/editors/ChatPanel.tsx` — `normalizeChatHtml` / `linkifyText` / attachment helpers.
+ * - `src/components/editors/StickerSection.tsx` — `normalizeStickerMap` / `formatStickerValue`.
+ * - `src/types/yougile.ts` — `YougileChecklist` consumed by `cloneChecklists`.
+ * </navigation>
+ * <invariants>
+ * - PURE only: no React, no side effects, no network — safe to import from any component or hook.
+ * - `normalizeChatHtml` MUST resolve `user-data/...` paths to absolute `yougile.com` URLs before the HTML is rendered.
+ * - `unixMsToDateInput` returns `''` for falsy/invalid input — never throws.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a chat-HTML transform → extend `normalizeChatHtml`.
+ * - ADD a sticker value shape → extend `extractStickerValue` / `normalizeStickerMap`.
+ * </touchpoints>
+ * </file_navigator>
  */
 
 import type { YougileChecklist } from '@/types/yougile';

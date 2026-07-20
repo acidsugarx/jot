@@ -1,3 +1,22 @@
+/**
+ * <file_navigator>
+ * <purpose>The Yougile task metadata fields — Column, Completed, Deadline, Color, Assignee — each wrapped in `EditorField` for vim `j`/`k` navigation with `<select>`/toggle controls.</purpose>
+ * <navigation>
+ * - `src/components/editors/EditorField.tsx` — focusable wrapper used by every field here.
+ * - `src/components/YougileTaskEditor.tsx` — owns the task state and passes change handlers + `onVimKeyDown` down.
+ * - `src/lib/yougile.ts` — `YOUGILE_TASK_COLOR_OPTIONS` color palette.
+ * - `src/lib/formatting.ts` — `todayDateInput` for the deadline `<input type="date">`.
+ * </navigation>
+ * <invariants>
+ * - Field `index` values must stay unique within the `editor` region (which also includes title/description fields owned by `YougileTaskEditor`) — duplicates break `j`/`k` ordering.
+ * - Changing a value must always go through the parent's change handler so task state stays the single source of truth.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a metadata field → add a new `EditorField` here with the next unique `index`, then expose its change handler from `YougileTaskEditor`.
+ * - CHANGE the color palette → edit `YOUGILE_TASK_COLOR_OPTIONS` in `src/lib/yougile.ts`, not here.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // ── Editor Fields — Column, Completed, Deadline, Color, Assignee ──────────
 //
 // Extracted from YougileTaskEditor.tsx (Phase 4).

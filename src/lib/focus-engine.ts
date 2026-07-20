@@ -1,3 +1,23 @@
+/**
+ * <file_navigator>
+ * <purpose>Zustand-vanilla focus engine: a vim-style pane registry plus NORMAL/INSERT/COMMAND mode state shared across all three windows (kept framework-agnostic so it works outside React).</purpose>
+ * <navigation>
+ * - `src/components/FocusProvider.tsx` — attaches the global keydown listener to this store and forwards keys via `dispatchFocusKey`.
+ * - `src/lib/focus-actions.ts` — resolves NORMAL-mode keys to per-window actions through `resolveNormalKeyActions`.
+ * - `src/hooks/use-focusable.ts` — registers items/panes into the `panes`/`focusTree` here.
+ * - `src/hooks/use-focus-engine.ts` — React bindings that read `activeMode`/selection from this store.
+ * </navigation>
+ * <invariants>
+ * - Never mutate `panes` / `focusTree` / selection outside the exported actions — React relies on referential change to re-render.
+ * - `activeMode` (NORMAL/INSERT/COMMAND) is the single source of truth; components must not shadow it in local state.
+ * - Pane regions must be allowlisted before they can receive focus.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a focusable pane region → allowlist it here and wire focus handling in `FocusProvider`.
+ * - ADD a normal-mode key → dispatch it through `focus-actions.ts`, not by adding engine state here.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 export type FocusMode = 'NORMAL' | 'INSERT' | 'COMMAND';

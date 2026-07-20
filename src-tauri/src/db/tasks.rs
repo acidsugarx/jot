@@ -1,3 +1,24 @@
+//! <file_navigator>
+//! <purpose>SQLite helpers for the `tasks` table: insert/fetch/list/update/patch/subtasks, backed by `tasks` columns including parent (subtasks), color, and time tracking.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/mod.rs` — command layer calls these helpers.
+//! - `src-tauri/src/db/utils.rs` — `build_patch_query` / `timestamp` used for updates.
+//! - `src-tauri/src/db/migrations.rs` — defines the `tasks` columns read/written here.
+//! - `src-tauri/src/models.rs` — `Task`, `UpdateTaskInput`, `TaskPriority` types.
+//!
+//! </navigation>
+//! <invariants>
+//! - `tags` are serialized to/from JSON strings in the `tags` column; never store a raw array.
+//! - `priority` is persisted via `TaskPriority::as_str()` and parsed back; keep the enum vocabulary in sync.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a task field → bump `migrations.rs` (guarded `ALTER`), extend the INSERT/SELECT column lists here, update `models.rs` `Task`.
+//! - EDIT the priority vocabulary → update `TaskPriority` in `models.rs` and the matching TS type.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::models::{Task, TaskPriority, UpdateTaskInput};

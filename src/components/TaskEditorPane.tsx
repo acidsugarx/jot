@@ -1,3 +1,22 @@
+/**
+ * <file_navigator>
+ * <purpose>Slide-in editor pane for LOCAL tasks: title, description, status, priority, due date, tags, linked note, plus embedded checklists & subtasks. Fields register as focusable nodes for `j`/`k` navigation.</purpose>
+ * <navigation>
+ * - `src/store/use-task-store.ts` — `tasks`, `selectedTaskId`, `updateTask`, `openLinkedNote`, `getChecklists`, `getSubtasks`, `selectTask`, `setIsEditorOpen`.
+ * - `src/components/ChecklistEditor.tsx` + `src/components/SubtaskList.tsx` — embedded editors.
+ * - `src/lib/formatting.ts` — date input helpers; `src/lib/constants.ts` — priority options/colours.
+ * - `src/lib/focus-engine.ts` + `src/hooks/use-focusable.ts` — field focus registration; activating a field flips to INSERT mode.
+ * </navigation>
+ * <invariants>
+ * - Local form state must re-sync from the selected task when `selectedTaskId` changes (see `useEffect`), never assume it persists.
+ * - Activating an `EditorField` must set focus-engine mode to INSERT so keystrokes type instead of navigate.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a task field → extend the local form state, the `updateTask` payload, and the `EditorField` list.
+ * - CHANGE focus model → register/unregister fields via `useFocusable`, do not bypass the engine.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { useTaskStore } from '@/store/use-task-store';

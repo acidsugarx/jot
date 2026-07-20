@@ -1,3 +1,25 @@
+//! <file_navigator>
+//! <purpose>`TaskProvider` impl for local SQLite tasks. `LocalProvider` is the static reference impl; `DbBoundLocalProvider` binds the trait to a live `DatabaseState` and adapts `db::tasks` ↔ `UnifiedTask`.</purpose>
+//! <navigation>
+//! - `src-tauri/src/provider/mod.rs` — `TaskProvider` trait + `UnifiedTask` it implements.
+//! - `src-tauri/src/db/tasks.rs` — persistence helpers it delegates to (`get_tasks`, `create_task`, ...).
+//! - `src-tauri/src/models.rs` — `Task` / `CreateTaskInput` / `UpdateTaskInput` model conversions.
+//!
+//! </navigation>
+//! <invariants>
+//! - `DbBoundLocalProvider::create_task` parses `raw_input` via the NLP parser before insert when present.
+//! - Status maps through `normalize_local_status`; never persist an unknown status string.
+//! - Always `connected() == true` (local has no network/auth dependency).
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a local-only field → extend `task_to_unified` + `create_to_model` + `update_to_model` mappings.
+//! - CHANGE `db::tasks` signatures → update the call sites in this impl accordingly.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
+
 use super::{
     normalize_local_status, CreateUnifiedTask, ProviderError, TaskFilter, TaskProvider,
     UnifiedTask, UpdateUnifiedTask,

@@ -1,3 +1,23 @@
+/**
+ * <file_navigator>
+ * <purpose>Renders a Yougile task's subtask list with vim-driven add/toggle/rename/remove and double-press confirm; selecting a subtask navigates into it.</purpose>
+ * <navigation>
+ * - `src/components/YougileTaskEditor.tsx` — composes this; supplies the subtask tasks and CRUD/navigate callbacks.
+ * - `src/components/editors/EditorField.tsx` — wraps each subtask row for focus navigation.
+ * - `src/lib/focus-actions.ts` — `useRegisteredNormalKeyActions` wires the x/d double-press confirm.
+ * - `src/lib/focus-engine.ts` — INSERT/NORMAL transitions during inline rename.
+ * - `src/types/yougile.ts` — `YougileTask` type for subtasks.
+ * </navigation>
+ * <invariants>
+ * - `subtaskBaseIndex` offsets per-row focus indices and must stay unique across the editor field index space.
+ * - Destructive toggle/delete require a second keypress within the 3000ms confirm window; any other key cancels.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a subtask action (e.g. reorder) → lift the handler into `YougileTaskEditor` and pass as prop; keep this presentational.
+ * - EDIT the confirm window → change the 3000ms timeout here.
+ * </touchpoints>
+ * </file_navigator>
+ */
 // ── Subtask Section — Yougile task subtask list ────────────────────────────
 //
 // Extracted from YougileTaskEditor.tsx (Phase 4).

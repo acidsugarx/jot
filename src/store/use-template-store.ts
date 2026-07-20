@@ -1,3 +1,22 @@
+/**
+ * <file_navigator>
+ * <purpose>Zustand store for task templates. CRUD via Rust IPC; serializes `checklists` and `stickers` to JSON strings for storage and deserializes them back to typed fields on read.</purpose>
+ * <navigation>
+ * - `src/types/yougile.ts` — `TaskTemplate`, `YougileChecklist`, `Create`/`UpdateTaskTemplateInput`.
+ * - `src-tauri/src/db/templates.rs` — Rust CRUD (`get_task_templates`, `create_task_template`, `update_task_template`, `delete_task_template`).
+ * - `src/components/TaskTemplatesSettings.tsx` and `src/App.tsx` — consumers (capture bar + dashboard templates tab).
+ * </navigation>
+ * <invariants>
+ * - Templates persist `checklists`/`stickers` as JSON strings internally; `toTemplate()` parses them back. Never expose the raw string fields to components.
+ * - `parseChecklists` / `parseStickers` always return a safe default (`[]` / `{}`) on parse failure.
+ * - Guard every `invoke()` with `isTauriAvailable()`.
+ * </invariants>
+ * <touchpoints>
+ * - ADD a template field → extend the Rust schema in `db/templates.rs`, the `TaskTemplate` type, and the `to*`/`serialize*` helpers here.
+ * - ADD a store action → extend `TemplateState` and the store creator.
+ * </touchpoints>
+ * </file_navigator>
+ */
 import { create } from 'zustand';
 import { invoke } from '@tauri-apps/api/core';
 import { isTauriAvailable } from '@/lib/tauri';

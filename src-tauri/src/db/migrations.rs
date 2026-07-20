@@ -1,3 +1,24 @@
+//! <file_navigator>
+//! <purpose>SQLite schema bootstrap and idempotent migrations: creates tables and back-fills columns/FK constraints on existing databases.</purpose>
+//! <navigation>
+//! - `src-tauri/src/db/mod.rs` — `init_database` calls `run_migrations` on startup.
+//! - `src-tauri/src/models.rs` — Rust structs mirroring these tables.
+//! - `src/types.ts` / `src/types/yougile.ts` — frontend types mirrored from the schema.
+//!
+//! </navigation>
+//! <invariants>
+//! - Migrations MUST be idempotent (guarded by `pragma_table_info` checks / `IF NOT EXISTS`); never assume a fresh DB.
+//! - `PRAGMA foreign_keys = ON` must be (re)enabled whenever it is toggled off mid-script.
+//!
+//! </invariants>
+//! <touchpoints>
+//! - ADD a column → append a `has_*` guard + `ALTER TABLE ... ADD COLUMN`, then read/write it in the relevant `db/*.rs` helper.
+//! - ADD a table → write the `CREATE TABLE IF NOT EXISTS` here, seed it if needed, then add its helper module.
+//! - REBUILD a table for FK changes → use the `_old` rename + re-insert + `DROP` pattern already used for `task_tags`.
+//!
+//! </touchpoints>
+//!
+//! </file_navigator>
 use rusqlite::Connection;
 
 use super::utils::db_error;
